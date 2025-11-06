@@ -11,10 +11,14 @@ export default function PreviewPane() {
   useEffect(() => {
     if (!isPreviewRunning) return;
 
+    let cancelled = false;
+
     const updatePreview = async () => {
       setIsLoading(true);
       try {
         const compiledCode = await compileReactCode(files);
+        
+        if (cancelled) return;
         
         if (iframeRef.current) {
           const iframeDoc = iframeRef.current.contentDocument;
@@ -24,26 +28,26 @@ export default function PreviewPane() {
             iframeDoc.close();
             
             const iframeWindow = iframeRef.current.contentWindow as any;
-            if (iframeWindow) {
+            if (iframeWindow && !cancelled) {
               const originalConsole = {
-                log: iframeWindow.console.log,
-                warn: iframeWindow.console.warn,
-                error: iframeWindow.console.error,
+                log: iframeWindow.console.log.bind(iframeWindow.console),
+                warn: iframeWindow.console.warn.bind(iframeWindow.console),
+                error: iframeWindow.console.error.bind(iframeWindow.console),
               };
 
               iframeWindow.console.log = (...args: any[]) => {
                 originalConsole.log(...args);
-                addConsoleLog({ type: 'log', message: args.join(' ') });
+                addConsoleLog({ type: 'log', message: args.map(a => String(a)).join(' ') });
               };
 
               iframeWindow.console.warn = (...args: any[]) => {
                 originalConsole.warn(...args);
-                addConsoleLog({ type: 'warn', message: args.join(' ') });
+                addConsoleLog({ type: 'warn', message: args.map(a => String(a)).join(' ') });
               };
 
               iframeWindow.console.error = (...args: any[]) => {
                 originalConsole.error(...args);
-                addConsoleLog({ type: 'error', message: args.join(' ') });
+                addConsoleLog({ type: 'error', message: args.map(a => String(a)).join(' ') });
               };
 
               iframeWindow.addEventListener('error', (event: ErrorEvent) => {
@@ -52,16 +56,23 @@ export default function PreviewPane() {
             }
           }
         }
-      } catch (error) {
+      } catch (error: any) {
         console.error('Preview compilation failed:', error);
-        addConsoleLog({ type: 'error', message: `Compilation failed: ${error}` });
+        if (!cancelled) {
+          addConsoleLog({ type: 'error', message: `Compilation failed: ${error?.message || String(error)}` });
+        }
       } finally {
-        setIsLoading(false);
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       }
     };
 
     const timer = setTimeout(updatePreview, 500);
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [files, isPreviewRunning, addConsoleLog]);
 
   return (

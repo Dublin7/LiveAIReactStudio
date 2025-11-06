@@ -17,49 +17,71 @@ export async function compileReactCode(files: FileNode[]): Promise<string> {
   
   collectFiles(files);
   
-  const compiledModules = new Map<string, string>();
+  const compiledModules: string[] = [];
+  const cssFiles: string[] = [];
   
   fileMap.forEach((content, path) => {
+    if (path.endsWith('.css')) {
+      cssFiles.push(content);
+      return;
+    }
+    
     if (path.endsWith('.jsx') || path.endsWith('.js')) {
+      const processedContent = content
+        .replace(/^import\s+.*?from\s+['"]react['"];?\s*/gm, '')
+        .replace(/^import\s+.*?from\s+['"]react-dom.*?['"];?\s*/gm, '')
+        .replace(/^import\s+.*?from\s+['"]\.\/(.*?)['"];?\s*/gm, '')
+        .replace(/^import\s+.*?from\s+['"]\.\/.*?\.css['"];?\s*/gm, '')
+        .replace(/^export\s+default\s+/gm, '')
+        .replace(/^export\s+(function|const|class)\s+/gm, '$1 ');
+      
       try {
-        const result = transform(content, {
+        const result = transform(processedContent, {
           presets: ['react'],
           filename: path,
         });
-        compiledModules.set(path, result.code || '');
-      } catch (error) {
+        if (result.code) {
+          compiledModules.push(`// ${path}\n${result.code}`);
+        }
+      } catch (error: any) {
         console.error(`Failed to compile ${path}:`, error);
-        compiledModules.set(path, `console.error('Compilation error in ${path}');`);
+        compiledModules.push(`console.error('Compilation error in ${path}: ' + ${JSON.stringify(error?.message || String(error))});`);
       }
-    } else if (path.endsWith('.css')) {
-      compiledModules.set(path, content);
     }
   });
   
-  const appCode = compiledModules.get('src/App.jsx') || '';
-  const mainCode = compiledModules.get('src/main.jsx') || '';
-  const cssCode = fileMap.get('src/style.css') || '';
+  const allCss = cssFiles.join('\n');
+  const allJs = compiledModules.join('\n\n');
   
-  const html = `
-<!DOCTYPE html>
+  const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Preview</title>
-  <style>${cssCode}</style>
+  <style>${allCss}</style>
   <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
 </head>
 <body>
   <div id="root"></div>
-  <script type="module">
-    const React = window.React;
-    const ReactDOM = window.ReactDOM;
-    const { createRoot } = ReactDOM;
+  <script>
+    window.__cleanupPreview = function() {
+      const root = document.getElementById('root');
+      if (root) root.innerHTML = '';
+    };
     
-    ${appCode}
-    ${mainCode}
+    (function() {
+      try {
+        const React = window.React;
+        const { createRoot } = window.ReactDOM;
+        
+        ${allJs}
+      } catch (error) {
+        console.error('Runtime error:', error);
+        document.getElementById('root').innerHTML = '<div style="color: red; padding: 20px;">Error: ' + error.message + '</div>';
+      }
+    })();
   </script>
 </body>
 </html>`;

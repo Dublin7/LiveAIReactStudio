@@ -51,11 +51,14 @@ const DEFAULT_FILES: FileNode[] = [
         name: 'App.jsx',
         type: 'file',
         path: 'src/App.jsx',
-        content: `export default function App() {
+        content: `function App() {
   return (
     <div className="app">
       <h1>Hello LiveReact Studio!</h1>
       <p>Edit this file to see live updates.</p>
+      <button onClick={() => console.log('Button clicked!')}>
+        Click Me
+      </button>
     </div>
   );
 }`,
@@ -65,11 +68,7 @@ const DEFAULT_FILES: FileNode[] = [
         name: 'main.jsx',
         type: 'file',
         path: 'src/main.jsx',
-        content: `import { createRoot } from 'react-dom/client';
-import App from './App';
-import './style.css';
-
-const root = createRoot(document.getElementById('root'));
+        content: `const root = createRoot(document.getElementById('root'));
 root.render(<App />);`,
       },
       {
@@ -86,6 +85,20 @@ root.render(<App />);`,
 h1 {
   color: #06b6d4;
   margin-bottom: 1rem;
+}
+
+button {
+  background: #06b6d4;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+button:hover {
+  background: #0891b2;
 }`,
       },
     ],
@@ -144,7 +157,20 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   },
   
   createFile: (parentPath, name, type) => {
+    if (!name || name.trim() === '') {
+      console.error('File name cannot be empty');
+      return;
+    }
+    
     const newPath = parentPath ? `${parentPath}/${name}` : name;
+    
+    const state = get();
+    const existingFile = findFileByPath(state.files, newPath);
+    if (existingFile) {
+      console.error(`File or folder already exists at path: ${newPath}`);
+      return;
+    }
+    
     const newFile: FileNode = {
       id: newPath,
       name,
