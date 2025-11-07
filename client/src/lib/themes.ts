@@ -1,11 +1,14 @@
 // Theme system for LiveReact Studio
 // Each theme defines all CSS variables for a complete UI transformation
 
+import type { LucideIcon } from 'lucide-react';
+import { Zap, Waves, Sunset, Terminal, Circle } from 'lucide-react';
+
 export interface Theme {
   id: string;
   name: string;
   description: string;
-  icon: string;
+  icon: LucideIcon;
   colors: {
     // Base colors
     background: string;
@@ -48,7 +51,7 @@ export const themes: Theme[] = [
     id: 'cyberpunk',
     name: 'Cyberpunk Neon',
     description: 'Vibrant purple, magenta, and yellow on pure black',
-    icon: '⚡',
+    icon: Zap,
     colors: {
       background: '0 0% 0%',
       foreground: '0 0% 90%',
@@ -78,10 +81,10 @@ export const themes: Theme[] = [
     },
   },
   {
-    id: 'ocean',
+    id: 'ocean-deep',
     name: 'Ocean Deep',
     description: 'Calming blues and cyans with aqua accents',
-    icon: '🌊',
+    icon: Waves,
     colors: {
       background: '210 50% 5%',
       foreground: '200 20% 88%',
@@ -114,7 +117,7 @@ export const themes: Theme[] = [
     id: 'sunset',
     name: 'Sunset Glow',
     description: 'Warm oranges, corals, and pink gradients',
-    icon: '🌅',
+    icon: Sunset,
     colors: {
       background: '20 30% 8%',
       foreground: '30 15% 90%',
@@ -144,10 +147,10 @@ export const themes: Theme[] = [
     },
   },
   {
-    id: 'matrix',
+    id: 'matrix-terminal',
     name: 'Matrix Terminal',
     description: 'Classic green phosphor on pure black',
-    icon: '💻',
+    icon: Terminal,
     colors: {
       background: '0 0% 0%',
       foreground: '120 100% 85%',
@@ -177,10 +180,10 @@ export const themes: Theme[] = [
     },
   },
   {
-    id: 'monochrome',
+    id: 'monochrome-focus',
     name: 'Monochrome Focus',
     description: 'Pure grayscale for distraction-free coding',
-    icon: '⬛',
+    icon: Circle,
     colors: {
       background: '0 0% 8%',
       foreground: '0 0% 92%',
@@ -222,10 +225,10 @@ export function applyTheme(theme: Theme) {
   });
   
   // Store theme preference in localStorage
-  localStorage.setItem('studio-theme', theme.id);
+  localStorage.setItem('livereact-theme', theme.id);
 }
 
 export function getStoredTheme(): Theme {
-  const storedId = localStorage.getItem('studio-theme');
+  const storedId = localStorage.getItem('livereact-theme');
   return themes.find(t => t.id === storedId) || themes[0];
 }
