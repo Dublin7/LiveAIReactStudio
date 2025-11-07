@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import type { Theme } from '@/lib/themes';
+import { themes, getStoredTheme, applyTheme } from '@/lib/themes';
 
 export interface FileNode {
   id: string;
@@ -46,6 +48,7 @@ interface IDEState {
   files: FileNode[];
   activeFilePath: string | null;
   theme: 'light' | 'dark';
+  currentTheme: Theme;
   consoleLogs: ConsoleLog[];
   isPreviewRunning: boolean;
   consoleExpanded: boolean;
@@ -64,6 +67,7 @@ interface IDEState {
   deleteFile: (path: string) => void;
   renameFile: (path: string, newName: string) => void;
   toggleTheme: () => void;
+  setTheme: (theme: Theme) => void;
   addConsoleLog: (log: Omit<ConsoleLog, 'id' | 'timestamp'>) => void;
   clearConsoleLogs: () => void;
   setPreviewRunning: (running: boolean) => void;
@@ -285,6 +289,7 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   files: REACT_DEFAULT_FILES,
   activeFilePath: 'src/App.jsx',
   theme: 'dark',
+  currentTheme: getStoredTheme(),
   consoleLogs: [],
   isPreviewRunning: true,
   consoleExpanded: true,
@@ -371,6 +376,11 @@ export const useIDEStore = create<IDEState>((set, get) => ({
       document.documentElement.classList.toggle('dark', newTheme === 'dark');
       return { theme: newTheme };
     });
+  },
+  
+  setTheme: (theme) => {
+    applyTheme(theme);
+    set({ currentTheme: theme });
   },
   
   addConsoleLog: (log) => {

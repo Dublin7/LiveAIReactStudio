@@ -1,11 +1,12 @@
-import { Play, Square, Save, Download, Moon, Sun, Bot } from 'lucide-react';
+import { Play, Square, Save, Download, Bot } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useIDEStore } from '@/store/useIDEStore';
 import { exportProjectAsZip } from '@/lib/zipExport';
 import ProjectTypeSelector from './ProjectTypeSelector';
+import { ThemeSwitcher } from './ThemeSwitcher';
 
 export default function Toolbar() {
-  const { theme, isPreviewRunning, projectType, chatOpen, toggleTheme, setPreviewRunning, saveToStorage, toggleChat } = useIDEStore();
+  const { isPreviewRunning, projectType, chatOpen, setPreviewRunning, saveToStorage, toggleChat } = useIDEStore();
 
   const handleRun = () => {
     setPreviewRunning(true);
@@ -97,18 +98,7 @@ export default function Toolbar() {
           <Bot className="w-4 h-4" />
         </Button>
         
-        <Button
-          size="icon"
-          variant="ghost"
-          onClick={toggleTheme}
-          data-testid="button-theme-toggle"
-        >
-          {theme === 'dark' ? (
-            <Sun className="w-4 h-4" />
-          ) : (
-            <Moon className="w-4 h-4" />
-          )}
-        </Button>
+        <ThemeSwitcher />
       </div>
     </div>
   );
