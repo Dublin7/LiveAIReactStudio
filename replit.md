@@ -2,11 +2,31 @@
 
 ## Overview
 
-LiveReact Studio is a browser-based IDE for live React development and preview. It provides a Monaco Editor-powered code editing experience with real-time preview capabilities, file management, and an integrated console. The application allows users to write React code, see live previews, and export projects as downloadable ZIP files.
+LiveReact Studio is a browser-based IDE for live React development and preview with AI-powered code assistance. It provides a Monaco Editor-powered code editing experience with real-time preview capabilities, file management, integrated console, and an AI Agent that proposes code changes in three different philosophical approaches. The application allows users to write React code, see live previews, get AI assistance, and export projects as downloadable ZIP files.
+
+## Recent Changes (November 7, 2025)
+
+**AI Live Chat Agent System**
+- Integrated three AI providers (Anthropic Claude, OpenAI GPT, Google Gemini) via Replit AI Integrations
+- AI Agent proposes changes in three distinct "directions" representing different coding philosophies:
+  - Direction A (Performance & Purity): Clean, performant, best-practice solutions
+  - Direction B (Robustness & Readability): Maintainable, well-documented, error-handled code
+  - Direction C (Simplicity & Speed-to-Market): Quick, minimal, MVP-focused implementations
+- Users select preferred direction before AI applies file modifications
+- Chat panel with message history, backdrop overlay, and neon cyberpunk styling
+
+**Cyberpunk Neon UI Theme**
+- Applied dark cyberpunk color scheme with neon purple, magenta, and yellow accents
+- Pure black background (0 0% 0%) with high-contrast neon colors
+- Purple as primary (280° hue, 90% saturation) for buttons, borders, focus states
+- Magenta as secondary (320° hue, 90% saturation) for hover states, accents
+- Yellow (45° hue, 100% saturation) for warnings and success states
+- Purple glow effects on interactive elements and the AI chat panel
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+Design preference: Dark cyberpunk theme with neon purple, yellow, and magenta accents.
 
 ## System Architecture
 
@@ -20,13 +40,15 @@ Preferred communication style: Simple, everyday language.
 **UI Component System**
 - shadcn/ui component library built on Radix UI primitives
 - Tailwind CSS for styling with custom design tokens
-- Design follows IDE patterns (VS Code, CodeSandbox inspired) for familiarity
-- Dark theme as primary, light theme as secondary
+- Cyberpunk-inspired design with neon purple/magenta/yellow color scheme
+- Dark theme (pure black background) as primary, light theme as secondary
 - Custom color system using HSL with CSS variables for theme switching
+- Neon glow effects on active elements and interactive components
 
 **State Management**
-- Zustand for global IDE state (file system, active files, console logs, theme)
-- React Query (@tanstack/react-query) for server state management
+- Zustand for global IDE state (file system, active files, console logs, theme, AI chat)
+- Chat state includes messages, active proposal with three directions, agent thinking status
+- React Query (@tanstack/react-query) for server state management and AI API calls
 - LocalStorage for project persistence
 
 **Code Editor Integration**
@@ -39,6 +61,7 @@ Preferred communication style: Simple, everyday language.
 - react-resizable-panels for draggable panel resizing
 - Three-panel layout: File Explorer | Code Editor | Preview Pane
 - Collapsible console panel at bottom
+- AI Chat panel slides in from right as modal overlay with backdrop (z-index: 50)
 - Responsive design with mobile breakpoint at 768px
 
 **File System Model**
@@ -73,9 +96,17 @@ Preferred communication style: Simple, everyday language.
 
 **API Structure**
 - RESTful API pattern with /api prefix
+- `/api/agent` endpoint for AI code assistance (POST with message, projectType, files)
 - Request logging middleware with response capture
 - JSON and URL-encoded body parsing
 - Raw body capture for verification purposes
+
+**AI Integration**
+- Three AI providers: Anthropic Claude (claude-sonnet-4-5), OpenAI GPT (gpt-5), Google Gemini (gemini-2.5-flash)
+- Lazy-loaded clients to handle missing environment variables gracefully
+- Uses Replit AI Integrations (charges billed to user credits, no API keys required)
+- System prompt generates three "direction" proposals per user request
+- Each direction provides description, reasoning, and file changes (Record<path, newContent>)
 
 **Storage Layer**
 - Abstract IStorage interface for data operations
