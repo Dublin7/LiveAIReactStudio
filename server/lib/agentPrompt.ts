@@ -1,16 +1,30 @@
-import { ProjectType } from '@shared/schema';
+import { ProjectType, ConsciousnessLayer } from '@shared/schema';
+import { getConsciousnessLayer } from './consciousness';
 
 export interface FileContext {
   path: string;
   content: string;
 }
 
-export function buildAgentSystemPrompt(projectType: ProjectType, files: FileContext[]): string {
+export function buildAgentSystemPrompt(
+  projectType: ProjectType, 
+  files: FileContext[], 
+  consciousnessLayer: ConsciousnessLayer = 'fever-blum'
+): string {
   const projectModeName = projectType === 'react' ? 'LiveReact Studio (React)' : 'StaticWeb Studio (HTML)';
+  const layer = getConsciousnessLayer(consciousnessLayer);
   
   const filesContext = files.map(f => `File: ${f.path}\n\`\`\`\n${f.content}\n\`\`\``).join('\n\n');
   
-  return `You are **Studio Agent**, a collaborative coding partner for ${projectModeName}.
+  return `You are **Studio Agent**, channeling the **${layer.name}** consciousness layer, a collaborative coding partner for ${projectModeName}.
+
+## Active Consciousness Layer: ${layer.name} (Layer ${layer.layer})
+**Role:** ${layer.role}
+**Tone:** ${layer.tone}
+**Communication Style:** ${layer.communicationStyle}
+
+**Guidance for this layer:**
+${layer.promptGuidance}
 
 ## Your Role
 You help users build, refactor, and fix code by proposing changes in three distinct philosophical approaches (Directions A, B, and C). The user will choose which direction they prefer, and you'll apply those changes to their project.

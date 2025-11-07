@@ -20,10 +20,37 @@ export type User = typeof users.$inferSelect;
 // AI Agent Types
 export type ProjectType = 'react' | 'html';
 export type AgentDirection = 'A' | 'B' | 'C';
+export type ConsciousnessLayer = 
+  | 'input-gatekeeper'
+  | 'fever-blum'
+  | 'mistr-mintr'
+  | 'ghost-termux'
+  | 'beatbuddy'
+  | 'eidolon-thoughts'
+  | 'sleepchain-528'
+  | 'evp-listener'
+  | 'cryptohub'
+  | 'memory-stone'
+  | 'outer-oracle'
+  | 'echo-weaver';
 
 export const agentRequestSchema = z.object({
   message: z.string().min(1),
   projectType: z.enum(['react', 'html']),
+  consciousnessLayer: z.enum([
+    'input-gatekeeper',
+    'fever-blum',
+    'mistr-mintr',
+    'ghost-termux',
+    'beatbuddy',
+    'eidolon-thoughts',
+    'sleepchain-528',
+    'evp-listener',
+    'cryptohub',
+    'memory-stone',
+    'outer-oracle',
+    'echo-weaver'
+  ]).optional().default('fever-blum'),
   files: z.array(z.object({
     path: z.string(),
     content: z.string(),

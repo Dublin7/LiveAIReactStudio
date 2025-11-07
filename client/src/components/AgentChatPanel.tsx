@@ -5,9 +5,11 @@ import { Input } from '@/components/ui/input';
 import { X, Send, Bot, User as UserIcon, Sparkles } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { DirectionSelector } from '@/components/DirectionSelector';
+import { ConsciousnessSelector } from '@/components/ConsciousnessSelector';
 import { useMutation } from '@tanstack/react-query';
-import type { AgentResponse } from '@shared/schema';
+import type { AgentResponse, ConsciousnessLayer } from '@shared/schema';
 import { buildInitialGreeting } from '@/lib/agentGreeting';
+import { getLayerById } from '@/lib/consciousness';
 
 export function AgentChatPanel() {
   const [input, setInput] = useState('');
@@ -22,11 +24,14 @@ export function AgentChatPanel() {
     setAgentThinking,
     files,
     projectType,
+    activeConsciousnessLayer,
   } = useIDEStore();
 
   // Send message to AI agent
   const sendMessageMutation = useMutation({
-    mutationFn: async (message: string) => {
+    mutationFn: async (variables: { message: string; layer: ConsciousnessLayer }) => {
+      const { message, layer } = variables;
+      
       // Collect all file contents
       const collectFiles = (fileNodes: any[]): any[] => {
         const result: any[] = [];
@@ -49,6 +54,7 @@ export function AgentChatPanel() {
         body: JSON.stringify({
           message,
           projectType,
+          consciousnessLayer: layer,
           files: fileContents,
         }),
       });
@@ -58,13 +64,15 @@ export function AgentChatPanel() {
         throw new Error(errorText || 'Failed to get AI response');
       }
 
-      return await response.json() as AgentResponse;
+      const data = await response.json() as AgentResponse;
+      return { data, layer };
     },
-    onSuccess: (data) => {
-      // Add AI response message
+    onSuccess: ({ data, layer }) => {
+      // Add AI response message with the layer that was actually used for the request
       addChatMessage({
         role: 'assistant',
         content: data.message,
+        consciousnessLayer: layer,
       });
 
       // Set active proposal for user to choose direction
@@ -94,7 +102,8 @@ export function AgentChatPanel() {
     });
 
     setAgentThinking(true);
-    sendMessageMutation.mutate(input);
+    // Capture the consciousness layer at dispatch time to ensure correct labeling
+    sendMessageMutation.mutate({ message: input, layer: activeConsciousnessLayer });
     setInput('');
   };
 
@@ -115,23 +124,29 @@ export function AgentChatPanel() {
       {/* Chat Panel */}
       <div className="fixed right-0 top-0 bottom-0 w-96 bg-black border-l-2 border-purple-500/50 shadow-2xl shadow-purple-500/20 flex flex-col z-50">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 bg-gray-900 border-b border-purple-900/30">
-          <div className="flex items-center gap-2">
-            <div className="relative">
-              <Bot className="w-5 h-5 text-purple-400" />
-              <div className="absolute inset-0 blur-md bg-purple-500/50" />
+        <div className="flex flex-col gap-2 p-4 bg-gray-900 border-b border-purple-900/30">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="relative">
+                <Bot className="w-5 h-5 text-purple-400" />
+                <div className="absolute inset-0 blur-md bg-purple-500/50" />
+              </div>
+              <h2 className="font-semibold text-purple-400 uppercase tracking-widest text-xs">Studio Agent</h2>
             </div>
-            <h2 className="font-semibold text-purple-400 uppercase tracking-widest text-xs">Studio Agent</h2>
+            <Button 
+              size="icon" 
+              variant="ghost" 
+              onClick={toggleChat}
+              data-testid="button-close-chat"
+              className="text-purple-400 hover:text-purple-300"
+            >
+              <X className="w-4 h-4" />
+            </Button>
           </div>
-          <Button 
-            size="icon" 
-            variant="ghost" 
-            onClick={toggleChat}
-            data-testid="button-close-chat"
-            className="text-purple-400 hover:text-purple-300"
-          >
-            <X className="w-4 h-4" />
-          </Button>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-muted-foreground">Consciousness:</span>
+            <ConsciousnessSelector />
+          </div>
         </div>
 
       {/* Messages */}
@@ -171,6 +186,13 @@ export function AgentChatPanel() {
                   : 'bg-accent'
               }`}
             >
+              {msg.role === 'assistant' && msg.consciousnessLayer && (
+                <div className="mb-2 pb-2 border-b border-border/50">
+                  <span className="text-xs font-mono text-primary px-2 py-0.5 bg-primary/10 rounded-full" data-testid="message-consciousness-layer">
+                    {getLayerById(msg.consciousnessLayer)?.name || msg.consciousnessLayer}
+                  </span>
+                </div>
+              )}
               <p className="text-sm whitespace-pre-line">{msg.content}</p>
             </div>
 

@@ -15,10 +15,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Invalid request", details: parsed.error });
       }
 
-      const { message, projectType, files } = parsed.data;
+      const { message, projectType, files, consciousnessLayer } = parsed.data;
 
-      // Build system prompt with project context
-      const systemPrompt = buildAgentSystemPrompt(projectType, files);
+      // Build system prompt with project context and consciousness layer
+      const systemPrompt = buildAgentSystemPrompt(projectType, files, consciousnessLayer || 'fever-blum');
 
       // Call AI model (Anthropic Claude)
       const response = await anthropic.messages.create({

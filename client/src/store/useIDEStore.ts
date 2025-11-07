@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import type { Theme } from '@/lib/themes';
 import { themes, getStoredTheme, applyTheme } from '@/lib/themes';
+import type { ConsciousnessLayer } from '@/lib/consciousness';
+import { defaultConsciousnessLayer } from '@/lib/consciousness';
 
 export interface FileNode {
   id: string;
@@ -27,6 +29,7 @@ export interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
   content: string;
   timestamp: number;
+  consciousnessLayer?: ConsciousnessLayer;
 }
 
 export interface DirectionProposal {
@@ -59,6 +62,7 @@ interface IDEState {
   chatOpen: boolean;
   activeProposal: AgentProposal | null;
   isAgentThinking: boolean;
+  activeConsciousnessLayer: ConsciousnessLayer;
   
   setFiles: (files: FileNode[]) => void;
   setActiveFile: (path: string | null) => void;
@@ -83,6 +87,7 @@ interface IDEState {
   setAgentThinking: (thinking: boolean) => void;
   applyDirectionChanges: (direction: AgentDirection) => void;
   clearChat: () => void;
+  setConsciousnessLayer: (layer: ConsciousnessLayer) => void;
 }
 
 const REACT_DEFAULT_FILES: FileNode[] = [
@@ -300,6 +305,7 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   chatOpen: false,
   activeProposal: null,
   isAgentThinking: false,
+  activeConsciousnessLayer: localStorage.getItem('livereact-consciousness-layer') as ConsciousnessLayer || defaultConsciousnessLayer,
   
   setFiles: (files) => set({ files }),
   
@@ -490,4 +496,9 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   },
   
   clearChat: () => set({ chatMessages: [], activeProposal: null }),
+  
+  setConsciousnessLayer: (layer) => {
+    localStorage.setItem('livereact-consciousness-layer', layer);
+    set({ activeConsciousnessLayer: layer });
+  },
 }));
