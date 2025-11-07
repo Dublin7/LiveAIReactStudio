@@ -18,6 +18,31 @@ export interface ConsoleLog {
 
 export type ProjectType = 'react' | 'html';
 
+export type AgentDirection = 'A' | 'B' | 'C';
+
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+  timestamp: number;
+}
+
+export interface DirectionProposal {
+  direction: AgentDirection;
+  description: string;
+  reasoning: string;
+  fileChanges: Record<string, string>; // path -> new content
+}
+
+export interface AgentProposal {
+  userRequest: string;
+  directions: {
+    A: DirectionProposal;
+    B: DirectionProposal;
+    C: DirectionProposal;
+  };
+}
+
 interface IDEState {
   files: FileNode[];
   activeFilePath: string | null;
@@ -26,6 +51,12 @@ interface IDEState {
   isPreviewRunning: boolean;
   consoleExpanded: boolean;
   projectType: ProjectType;
+  
+  // AI Agent Chat State
+  chatMessages: ChatMessage[];
+  chatOpen: boolean;
+  activeProposal: AgentProposal | null;
+  isAgentThinking: boolean;
   
   setFiles: (files: FileNode[]) => void;
   setActiveFile: (path: string | null) => void;
@@ -41,6 +72,14 @@ interface IDEState {
   setProjectType: (type: ProjectType) => void;
   saveToStorage: () => void;
   loadFromStorage: () => void;
+  
+  // AI Agent Actions
+  addChatMessage: (message: Omit<ChatMessage, 'id' | 'timestamp'>) => void;
+  toggleChat: () => void;
+  setActiveProposal: (proposal: AgentProposal | null) => void;
+  setAgentThinking: (thinking: boolean) => void;
+  applyDirectionChanges: (direction: AgentDirection) => void;
+  clearChat: () => void;
 }
 
 const REACT_DEFAULT_FILES: FileNode[] = [
@@ -252,6 +291,12 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   consoleExpanded: true,
   projectType: 'react',
   
+  // AI Agent Chat State
+  chatMessages: [],
+  chatOpen: false,
+  activeProposal: null,
+  isAgentThinking: false,
+  
   setFiles: (files) => set({ files }),
   
   setActiveFile: (path) => set({ activeFilePath: path }),
@@ -382,4 +427,58 @@ export const useIDEStore = create<IDEState>((set, get) => ({
       }
     }
   },
+  
+  // AI Agent Chat Actions
+  addChatMessage: (message) => {
+    set(state => ({
+      chatMessages: [
+        ...state.chatMessages,
+        { ...message, id: Math.random().toString(36), timestamp: Date.now() }
+      ]
+    }));
+  },
+  
+  toggleChat: () => set(state => ({ chatOpen: !state.chatOpen })),
+  
+  setActiveProposal: (proposal) => set({ activeProposal: proposal }),
+  
+  setAgentThinking: (thinking) => set({ isAgentThinking: thinking }),
+  
+  applyDirectionChanges: (direction) => {
+    const state = get();
+    if (!state.activeProposal) return;
+    
+    const selectedDirection = state.activeProposal.directions[direction];
+    
+    // Apply file changes
+    Object.entries(selectedDirection.fileChanges).forEach(([path, content]) => {
+      const existingFile = findFileByPath(state.files, path);
+      
+      if (existingFile) {
+        // Update existing file
+        state.updateFileContent(path, content);
+      } else {
+        // Create new file
+        const parts = path.split('/');
+        const fileName = parts.pop()!;
+        const parentPath = parts.join('/');
+        state.createFile(parentPath, fileName, 'file');
+        state.updateFileContent(path, content);
+      }
+    });
+    
+    // Add confirmation message
+    state.addChatMessage({
+      role: 'assistant',
+      content: `✅ Applied Direction ${direction} changes successfully! Your files have been updated.`,
+    });
+    
+    // Clear the active proposal
+    set({ activeProposal: null });
+    
+    // Save to storage
+    state.saveToStorage();
+  },
+  
+  clearChat: () => set({ chatMessages: [], activeProposal: null }),
 }));
