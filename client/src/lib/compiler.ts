@@ -1,5 +1,75 @@
 import { transform } from '@babel/standalone';
-import type { FileNode } from '@/store/useIDEStore';
+import type { FileNode, ProjectType } from '@/store/useIDEStore';
+
+export async function compileStaticHTML(files: FileNode[]): Promise<string> {
+  const fileMap = new Map<string, string>();
+  
+  const collectFiles = (nodes: FileNode[]) => {
+    nodes.forEach(node => {
+      if (node.type === 'file' && node.content !== undefined) {
+        fileMap.set(node.path, node.content);
+      }
+      if (node.children) {
+        collectFiles(node.children);
+      }
+    });
+  };
+  
+  collectFiles(files);
+  
+  let htmlContent = fileMap.get('index.html') || '';
+  const cssFiles: string[] = [];
+  const jsFiles: string[] = [];
+  
+  fileMap.forEach((content, path) => {
+    if (path.endsWith('.css') && path !== 'index.html') {
+      cssFiles.push(content);
+    } else if (path.endsWith('.js') && path !== 'index.html') {
+      jsFiles.push(content);
+    }
+  });
+  
+  if (!htmlContent) {
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preview</title>
+</head>
+<body>
+  <div style="padding: 20px; color: red;">
+    Error: No index.html file found. Please create an index.html file in your project.
+  </div>
+</body>
+</html>`;
+  }
+  
+  const allCss = cssFiles.join('\n');
+  const allJs = jsFiles.join('\n\n');
+  
+  let finalHtml = htmlContent;
+  
+  if (finalHtml.includes('<link rel="stylesheet" href="style.css">')) {
+    finalHtml = finalHtml.replace(
+      '<link rel="stylesheet" href="style.css">',
+      `<style>${allCss}</style>`
+    );
+  } else if (allCss && finalHtml.includes('</head>')) {
+    finalHtml = finalHtml.replace('</head>', `<style>${allCss}</style>\n</head>`);
+  }
+  
+  if (finalHtml.includes('<script src="script.js"></script>')) {
+    finalHtml = finalHtml.replace(
+      '<script src="script.js"></script>',
+      `<script>${allJs}</script>`
+    );
+  } else if (allJs && finalHtml.includes('</body>')) {
+    finalHtml = finalHtml.replace('</body>', `<script>${allJs}</script>\n</body>`);
+  }
+  
+  return finalHtml;
+}
 
 export async function compileReactCode(files: FileNode[]): Promise<string> {
   const fileMap = new Map<string, string>();
@@ -87,4 +157,12 @@ export async function compileReactCode(files: FileNode[]): Promise<string> {
 </html>`;
   
   return html;
+}
+
+export async function compileProject(files: FileNode[], projectType: ProjectType): Promise<string> {
+  if (projectType === 'html') {
+    return compileStaticHTML(files);
+  } else {
+    return compileReactCode(files);
+  }
 }

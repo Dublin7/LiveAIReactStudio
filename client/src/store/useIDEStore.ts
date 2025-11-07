@@ -16,6 +16,8 @@ export interface ConsoleLog {
   timestamp: number;
 }
 
+export type ProjectType = 'react' | 'html';
+
 interface IDEState {
   files: FileNode[];
   activeFilePath: string | null;
@@ -23,6 +25,7 @@ interface IDEState {
   consoleLogs: ConsoleLog[];
   isPreviewRunning: boolean;
   consoleExpanded: boolean;
+  projectType: ProjectType;
   
   setFiles: (files: FileNode[]) => void;
   setActiveFile: (path: string | null) => void;
@@ -35,11 +38,12 @@ interface IDEState {
   clearConsoleLogs: () => void;
   setPreviewRunning: (running: boolean) => void;
   toggleConsole: () => void;
+  setProjectType: (type: ProjectType) => void;
   saveToStorage: () => void;
   loadFromStorage: () => void;
 }
 
-const DEFAULT_FILES: FileNode[] = [
+const REACT_DEFAULT_FILES: FileNode[] = [
   {
     id: 'src',
     name: 'src',
@@ -105,6 +109,107 @@ button:hover {
   },
 ];
 
+const HTML_DEFAULT_FILES: FileNode[] = [
+  {
+    id: 'index.html',
+    name: 'index.html',
+    type: 'file',
+    path: 'index.html',
+    content: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Static Website</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Welcome to StaticWeb Studio!</h1>
+    <p>Edit this HTML to see live updates.</p>
+    <button onclick="handleClick()">Click Me</button>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>`,
+  },
+  {
+    id: 'style.css',
+    name: 'style.css',
+    type: 'file',
+    path: 'style.css',
+    content: `* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container {
+  background: white;
+  padding: 3rem;
+  border-radius: 1rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  max-width: 500px;
+}
+
+h1 {
+  color: #667eea;
+  margin-bottom: 1rem;
+  font-size: 2rem;
+}
+
+p {
+  color: #666;
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+
+button {
+  background: #667eea;
+  color: white;
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+button:hover {
+  background: #764ba2;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}`,
+  },
+  {
+    id: 'script.js',
+    name: 'script.js',
+    type: 'file',
+    path: 'script.js',
+    content: `function handleClick() {
+  console.log('Button clicked!');
+  alert('Hello from StaticWeb Studio!');
+}
+
+console.log('Static website loaded successfully!');`,
+  },
+];
+
+const getDefaultFiles = (projectType: ProjectType): FileNode[] => {
+  return projectType === 'react' ? REACT_DEFAULT_FILES : HTML_DEFAULT_FILES;
+};
+
 const findFileByPath = (files: FileNode[], path: string): FileNode | null => {
   for (const file of files) {
     if (file.path === path) return file;
@@ -139,12 +244,13 @@ const deleteFileInTree = (files: FileNode[], path: string): FileNode[] => {
 };
 
 export const useIDEStore = create<IDEState>((set, get) => ({
-  files: DEFAULT_FILES,
+  files: REACT_DEFAULT_FILES,
   activeFilePath: 'src/App.jsx',
   theme: 'dark',
   consoleLogs: [],
   isPreviewRunning: true,
   consoleExpanded: true,
+  projectType: 'react',
   
   setFiles: (files) => set({ files }),
   
@@ -238,20 +344,39 @@ export const useIDEStore = create<IDEState>((set, get) => ({
   
   toggleConsole: () => set(state => ({ consoleExpanded: !state.consoleExpanded })),
   
+  setProjectType: (type) => {
+    const defaultFiles = getDefaultFiles(type);
+    const defaultActive = type === 'react' ? 'src/App.jsx' : 'index.html';
+    
+    set({ 
+      projectType: type,
+      files: defaultFiles,
+      activeFilePath: defaultActive,
+      consoleLogs: [],
+      isPreviewRunning: true,
+    });
+  },
+  
   saveToStorage: () => {
     const state = get();
     localStorage.setItem('livereact-studio-files', JSON.stringify(state.files));
     localStorage.setItem('livereact-studio-active', state.activeFilePath || '');
+    localStorage.setItem('livereact-studio-project-type', state.projectType);
   },
   
   loadFromStorage: () => {
     const savedFiles = localStorage.getItem('livereact-studio-files');
     const savedActive = localStorage.getItem('livereact-studio-active');
+    const savedProjectType = localStorage.getItem('livereact-studio-project-type') as ProjectType | null;
     
     if (savedFiles) {
       try {
         const files = JSON.parse(savedFiles);
-        set({ files, activeFilePath: savedActive || null });
+        set({ 
+          files, 
+          activeFilePath: savedActive || null,
+          projectType: savedProjectType || 'react',
+        });
       } catch (e) {
         console.error('Failed to load from storage', e);
       }

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useIDEStore } from '@/store/useIDEStore';
-import { compileReactCode } from '@/lib/compiler';
+import { compileProject } from '@/lib/compiler';
 import { Loader2 } from 'lucide-react';
 
 export default function PreviewPane() {
-  const { files, isPreviewRunning, addConsoleLog } = useIDEStore();
+  const { files, isPreviewRunning, projectType, addConsoleLog } = useIDEStore();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -16,7 +16,7 @@ export default function PreviewPane() {
     const updatePreview = async () => {
       setIsLoading(true);
       try {
-        const compiledCode = await compileReactCode(files);
+        const compiledCode = await compileProject(files, projectType);
         
         if (cancelled) return;
         
@@ -73,7 +73,7 @@ export default function PreviewPane() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [files, isPreviewRunning, addConsoleLog]);
+  }, [files, isPreviewRunning, projectType, addConsoleLog]);
 
   return (
     <div className="h-full bg-background border-l border-border flex flex-col" data-testid="preview-pane">

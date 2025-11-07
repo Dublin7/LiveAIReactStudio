@@ -2,9 +2,10 @@ import { Play, Square, Save, Download, Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useIDEStore } from '@/store/useIDEStore';
 import { exportProjectAsZip } from '@/lib/zipExport';
+import ProjectTypeSelector from './ProjectTypeSelector';
 
 export default function Toolbar() {
-  const { theme, isPreviewRunning, toggleTheme, setPreviewRunning, saveToStorage } = useIDEStore();
+  const { theme, isPreviewRunning, projectType, toggleTheme, setPreviewRunning, saveToStorage } = useIDEStore();
 
   const handleRun = () => {
     setPreviewRunning(true);
@@ -31,8 +32,12 @@ export default function Toolbar() {
       className="h-12 bg-background border-b border-border px-4 flex items-center justify-between"
       data-testid="toolbar"
     >
-      <div className="flex items-center gap-2">
-        <h1 className="text-lg font-semibold text-primary">LiveReact Studio</h1>
+      <div className="flex items-center gap-3">
+        <h1 className="text-lg font-semibold text-primary">
+          {projectType === 'react' ? 'LiveReact Studio' : 'StaticWeb Studio'}
+        </h1>
+        <div className="w-px h-6 bg-border" />
+        <ProjectTypeSelector />
       </div>
       
       <div className="flex items-center gap-2">
