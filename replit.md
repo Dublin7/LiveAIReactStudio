@@ -6,6 +6,19 @@ LiveReact Studio is a browser-based IDE for live React development and preview w
 
 ## Recent Changes (November 7, 2025)
 
+**Multi-Theme System**
+- Implemented dynamic theme switcher with 5 distinct visual themes:
+  - **Cyberpunk Neon** (Zap icon): Vibrant purple, magenta, and yellow on pure black
+  - **Ocean Deep** (Waves icon): Calming blues and cyans with aqua accents
+  - **Sunset Glow** (Sunset icon): Warm oranges, corals, and pink gradients
+  - **Matrix Terminal** (Terminal icon): Classic green phosphor on pure black
+  - **Monochrome Focus** (Circle icon): Pure grayscale for distraction-free coding
+- Theme switcher dropdown in toolbar with lucide-react icons
+- Instant theme switching with complete CSS variable updates
+- Theme selection persists to localStorage (key: 'livereact-theme')
+- Theme auto-applies on app startup
+- Each theme defines complete color palette for all UI elements
+
 **AI Live Chat Agent System**
 - Integrated three AI providers (Anthropic Claude, OpenAI GPT, Google Gemini) via Replit AI Integrations
 - AI Agent proposes changes in three distinct "directions" representing different coding philosophies:
@@ -13,20 +26,12 @@ LiveReact Studio is a browser-based IDE for live React development and preview w
   - Direction B (Robustness & Readability): Maintainable, well-documented, error-handled code
   - Direction C (Simplicity & Speed-to-Market): Quick, minimal, MVP-focused implementations
 - Users select preferred direction before AI applies file modifications
-- Chat panel with message history, backdrop overlay, and neon cyberpunk styling
-
-**Cyberpunk Neon UI Theme**
-- Applied dark cyberpunk color scheme with neon purple, magenta, and yellow accents
-- Pure black background (0 0% 0%) with high-contrast neon colors
-- Purple as primary (280° hue, 90% saturation) for buttons, borders, focus states
-- Magenta as secondary (320° hue, 90% saturation) for hover states, accents
-- Yellow (45° hue, 100% saturation) for warnings and success states
-- Purple glow effects on interactive elements and the AI chat panel
+- Chat panel with message history, backdrop overlay, and theme-adaptive styling
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
-Design preference: Dark cyberpunk theme with neon purple, yellow, and magenta accents.
+Design preference: Multiple theme options available - default is Cyberpunk Neon with dark background and neon purple, yellow, and magenta accents.
 
 ## System Architecture
 
@@ -40,16 +45,18 @@ Design preference: Dark cyberpunk theme with neon purple, yellow, and magenta ac
 **UI Component System**
 - shadcn/ui component library built on Radix UI primitives
 - Tailwind CSS for styling with custom design tokens
-- Cyberpunk-inspired design with neon purple/magenta/yellow color scheme
-- Dark theme (pure black background) as primary, light theme as secondary
-- Custom color system using HSL with CSS variables for theme switching
-- Neon glow effects on active elements and interactive components
+- Multi-theme system with 5 distinct visual themes (Cyberpunk Neon, Ocean Deep, Sunset Glow, Matrix Terminal, Monochrome Focus)
+- Custom color system using HSL with CSS variables for dynamic theme switching
+- Theme definitions in `client/src/lib/themes.ts` with complete color palettes
+- ThemeSwitcher component in toolbar with dropdown UI and lucide-react icons
+- Theme icons: Zap, Waves, Sunset, Terminal, Circle (no emojis per design guidelines)
 
 **State Management**
-- Zustand for global IDE state (file system, active files, console logs, theme, AI chat)
+- Zustand for global IDE state (file system, active files, console logs, current theme, AI chat)
+- Theme state includes currentTheme object and setTheme action
 - Chat state includes messages, active proposal with three directions, agent thinking status
 - React Query (@tanstack/react-query) for server state management and AI API calls
-- LocalStorage for project persistence
+- LocalStorage for project and theme persistence (key: 'livereact-theme')
 
 **Code Editor Integration**
 - Monaco Editor (@monaco-editor/react) for code editing
