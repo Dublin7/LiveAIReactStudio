@@ -1,9 +1,10 @@
-modules = ["nodejs-20", "web", "postgresql-16"]
+modules = ["nodejs-20", "web", "postgresql-16", "python-base-3.13", "nodejs-24", "java-graalvm22.3", "gcloud", "go-1.24", "bash", "angular-node-24", "dotnet-10.0"]
 run = "npm run dev"
 hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
 
 [nix]
 channel = "stable-24_05"
+packages = ["python312Packages.python-lsp-black", "swayidle", "luastatus", "python312Packages.fabric"]
 
 [deployment]
 deploymentTarget = "autoscale"
@@ -21,6 +22,10 @@ externalPort = 3001
 [[ports]]
 localPort = 43335
 externalPort = 3000
+
+[[ports]]
+localPort = 45345
+externalPort = 3002
 
 [env]
 PORT = "5000"
@@ -48,3 +53,6 @@ waitForPort = 5000
 
 [agent]
 integrations = ["javascript_database:1.0.0"]
+
+[objectStorage]
+defaultBucketID = "replit-objstore-90e56ae2-7f31-42f8-bd8b-02832739b259"
