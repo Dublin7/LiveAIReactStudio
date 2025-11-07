@@ -20,10 +20,6 @@ localPort = 33491
 externalPort = 4200
 
 [[ports]]
-localPort = 38843
-externalPort = 3003
-
-[[ports]]
 localPort = 41225
 externalPort = 3001
 
@@ -60,7 +56,7 @@ args = "npm run dev"
 waitForPort = 5000
 
 [agent]
-integrations = ["javascript_database:1.0.0", "javascript_gemini_ai_integrations:1.0.0"]
+integrations = ["javascript_database:1.0.0", "javascript_gemini_ai_integrations:1.0.0", "javascript_openai_ai_integrations:1.0.0"]
 
 [objectStorage]
 defaultBucketID = "replit-objstore-90e56ae2-7f31-42f8-bd8b-02832739b259"

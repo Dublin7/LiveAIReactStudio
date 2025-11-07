@@ -1,146 +1,149 @@
-# LiveReact Studio - Design Guidelines
+# LiveReact Studio - Design Guidelines (Cyberpunk Edition)
 
-## Design Approach: IDE Design System
-**Reference**: VS Code, CodeSandbox, StackBlitz (productivity-focused code editors)
-**Rationale**: This is a utility-focused productivity tool where efficiency, learnability, and visual clarity are paramount. Drawing from established IDE patterns ensures familiarity while the cyan/glow accents add modern distinction.
+## Design Approach: Cyberpunk IDE
+**Reference**: VS Code + Cyberpunk 2077 UI aesthetic
+**Rationale**: Utility-focused productivity tool with vibrant neon accents that create visual excitement without compromising readability. Drawing from established IDE patterns ensures efficiency while neon purple/yellow/magenta create a distinctive cyberpunk identity.
 
 ## Core Design Principles
-1. **Information Density**: Maximize usable screen space for code and preview
-2. **Visual Hierarchy**: Clear distinction between interactive elements and content areas
-3. **Consistent Patterns**: Predictable behavior across all panels and interactions
-4. **Performance Feel**: Instant visual feedback, smooth transitions
+1. **High Contrast Neons**: Vibrant accent colors against deep blacks for cyberpunk aesthetic
+2. **Glowing Elements**: Strategic use of glow effects on active/interactive elements
+3. **Information Density**: Maximize code/preview space with efficient layouts
+4. **Visual Hierarchy**: Neon colors guide attention to active states and primary actions
 
-## Color & Theme Strategy
-**Dark Theme (Primary)**:
-- Background: Deep charcoal/near-black (`bg-gray-900`, `bg-gray-950`)
-- Panel separators: Subtle borders (`border-gray-800`, `border-gray-700`)
-- Cyan/glow accents: Active states, highlights, focus indicators (`cyan-400`, `cyan-500`)
-- Interactive elements: Cyan hover states with subtle glow effect
-- Text: High contrast white/gray scale (`text-gray-100` for primary, `text-gray-400` for secondary)
+## Color System
 
-**Light Theme (Secondary)**:
-- Background: Pure white/light gray (`bg-white`, `bg-gray-50`)
-- Accents: Darker cyan (`cyan-600`, `cyan-700`)
-- Text: Dark gray scale for readability
+**Dark Base Palette**:
+- Primary background: Near-black (`bg-gray-950`, `bg-black`)
+- Secondary panels: Deep charcoal (`bg-gray-900`)
+- Borders/dividers: Dark gray with subtle neon tint (`border-gray-800`)
+
+**Neon Accent Colors**:
+- **Primary (Purple)**: `purple-500`, `purple-400` - Active files, primary buttons, focus states
+- **Secondary (Magenta)**: `fuchsia-500`, `pink-500` - Hover states, warnings, secondary actions
+- **Tertiary (Yellow)**: `yellow-400`, `amber-400` - Highlights, folder icons, success states
+- Text on dark: `text-gray-100` primary, `text-gray-400` secondary
+
+**Glow Effects**: Use `box-shadow` with neon colors at 50% opacity for active elements, hover states, and focus rings
 
 ## Typography System
-**Font Stack**: System fonts for performance (use default sans-serif stack)
-- **Code**: `font-mono` - Monaco, Consolas, 'Courier New'
-- **UI Elements**: `font-sans` - Inter, system-ui, -apple-system
+
+**Font Stack**:
+- Code: `font-mono` - JetBrains Mono, Fira Code, Consolas
+- UI: `font-sans` - Inter, system-ui
 
 **Type Scale**:
-- Toolbar buttons/labels: `text-sm` (14px)
-- File names/tree items: `text-sm` (14px)
-- Panel headers: `text-xs uppercase tracking-wide` (12px, all caps)
-- Console output: `text-xs font-mono` (12px)
-- Icons: 16-20px (use consistent sizing)
+- Panel headers: `text-xs uppercase tracking-widest` (all caps, spaced)
+- File names/buttons: `text-sm`
+- Console output: `text-xs font-mono`
+- Icons: 18-20px (slightly larger for neon aesthetic)
 
 ## Layout System
-**Spacing Primitives**: Use Tailwind units of **2, 3, 4, 6, 8** for consistency
-- Tight spacing: `p-2`, `gap-2` (8px) - toolbar buttons, icon padding
-- Standard spacing: `p-4`, `gap-4` (16px) - panel padding, component gaps
-- Generous spacing: `p-6`, `gap-6` (24px) - section separation
 
-**Grid Structure**:
+**Spacing Primitives**: Tailwind units of **2, 3, 4, 6** (consistent with existing)
+- Compact: `p-2`, `gap-2` (toolbar, icons)
+- Standard: `p-4`, `gap-4` (panels)
+- Generous: `p-6` (section separation)
+
+**Grid Structure** (unchanged):
 ```
-┌─────────────────────────────────────────┐
-│  Toolbar (h-12)                         │ ← Fixed height
-├──────┬────────────────────┬─────────────┤
-│ File │                    │             │
-│ Tree │   Monaco Editor    │   Preview   │
-│ (w)  │      (flex-1)      │   (w/flex)  │
-│      ├────────────────────┤             │
-│      │   Console Panel    │             │
-│      │   (h-collapsed)    │             │
-└──────┴────────────────────┴─────────────┘
+Toolbar (h-14) - slightly taller for neon buttons
+File Tree (w-64) | Monaco Editor (flex-1) | Preview (w-96/flex)
+                 | Console (h-48 collapsed)
 ```
 
-**Panel Widths**:
-- File explorer: `w-64` (256px) default, resizable 200-400px
-- Preview pane: `w-96` to `w-1/2` (384px - 50%) default, resizable
-- Editor: `flex-1` (fills remaining space)
-- Console: `h-48` (192px) default when expanded, `h-10` when collapsed
+**Panel Dimensions**:
+- Toolbar: `h-14` (56px - accommodate glowing buttons)
+- File explorer: `w-64` default, resizable 200-400px
+- Preview: `w-96` to `w-1/2`, resizable
+- Console: `h-48` expanded, `h-12` collapsed header
 
 ## Component Library
 
 ### Toolbar
-- Fixed top bar: `h-12 bg-gray-900 border-b border-gray-800 px-4`
-- Button group: `flex items-center gap-2`
-- Buttons: `px-3 py-1.5 rounded text-sm hover:bg-gray-800 transition-colors`
-- Active button: `bg-cyan-600 hover:bg-cyan-500`
-- Icon buttons: `w-8 h-8 rounded flex items-center justify-center`
+- Container: `h-14 bg-black border-b border-purple-900/50 px-4 flex items-center gap-3`
+- Primary button: `px-4 py-2 rounded bg-purple-600 text-white` with purple glow on hover
+- Secondary button: `px-4 py-2 rounded border border-purple-500 text-purple-400` with subtle glow
+- Icon buttons: `w-10 h-10 rounded hover:bg-purple-900/30`
+- Active states: Purple glow effect (`shadow-lg shadow-purple-500/50`)
 
 ### File Explorer
-- Container: `bg-gray-900 border-r border-gray-800 overflow-y-auto`
-- Header: `h-10 px-4 flex items-center border-b border-gray-800 text-xs uppercase tracking-wide text-gray-400`
-- Tree item: `px-4 py-1.5 hover:bg-gray-800 cursor-pointer text-sm flex items-center gap-2`
-- Active file: `bg-gray-800 text-cyan-400 border-l-2 border-cyan-400`
-- Folder indent: `pl-6` per level (24px nested indent)
-- Icons: 16px, subtle gray (`text-gray-500`), folder icons yellow/blue when open
+- Container: `bg-gray-950 border-r border-gray-800`
+- Header: `h-12 px-4 bg-gray-900 border-b border-purple-900/30 text-xs uppercase tracking-widest text-purple-400`
+- Tree item: `px-4 py-2 hover:bg-purple-900/20 cursor-pointer flex items-center gap-2 text-sm`
+- Active file: `bg-purple-900/30 text-purple-400 border-l-2 border-purple-500` with subtle purple glow
+- Folder icons: Yellow (`text-yellow-400`), chevron icons magenta when expanded
+- Nested indent: `pl-6` per level
 
 ### Monaco Editor Container
-- Wrapper: `bg-gray-900 flex-1 relative`
-- No padding (Monaco handles its own spacing)
-- Full height fill parent
+- Wrapper: `bg-gray-950 flex-1` (Monaco theme: dark with custom token colors)
+- Suggest purple syntax highlighting for keywords, magenta for strings, yellow for functions
 
 ### Preview Panel
-- Container: `bg-gray-900 border-l border-gray-800 flex flex-col`
-- Header: `h-10 px-4 flex items-center justify-between border-b border-gray-800 text-xs uppercase`
-- Iframe wrapper: `flex-1 bg-white` (preview renders in light background by default)
-- Loading state: Centered spinner with cyan accent
+- Container: `bg-gray-950 border-l border-gray-800 flex flex-col`
+- Header: `h-12 px-4 bg-gray-900 border-b border-fuchsia-900/30 text-xs uppercase text-fuchsia-400 flex items-center justify-between`
+- Iframe wrapper: `flex-1 bg-white border border-fuchsia-500/20`
+- URL bar: Dark input with magenta focus ring
+- Refresh button: Magenta accent with glow
 
 ### Console Panel
-- Collapsible bottom panel: `border-t border-gray-800 bg-gray-950`
-- Header: `h-10 px-4 flex items-center justify-between border-b border-gray-800`
-- Log entries: `px-4 py-2 text-xs font-mono border-b border-gray-800`
-- Log types: `.log` white text, `.warn` yellow (`text-yellow-400`), `.error` red (`text-red-400`)
-- Clear button: Small, subtle, right-aligned in header
+- Container: `border-t border-gray-800 bg-black`
+- Header: `h-12 px-4 bg-gray-900 border-b border-yellow-900/30 flex items-center justify-between`
+- Toggle button: Yellow accent (`text-yellow-400`) with glow on hover
+- Log entries: `px-4 py-2 font-mono text-xs border-b border-gray-900`
+- Log types: 
+  - `.log`: Gray-white text
+  - `.warn`: Yellow (`text-yellow-400`) with yellow glow
+  - `.error`: Magenta/pink (`text-fuchsia-400`) with pink glow
+  - `.info`: Purple (`text-purple-400`)
 
 ### Resizable Handles
-- Drag handle: `w-1 hover:w-2 bg-gray-800 hover:bg-cyan-500 transition-all cursor-col-resize`
-- Visual feedback on hover: Slight glow effect on cyan
-- Hit area: Minimum 8px for touch/mouse accuracy
+- Handle: `w-1 bg-gray-800 hover:bg-purple-500 hover:shadow-lg hover:shadow-purple-500/50 cursor-col-resize transition-all`
+- Active dragging: Full purple glow effect
 
-### Modals & Dropdowns
-- Modal backdrop: `bg-black/50 backdrop-blur-sm`
-- Modal content: `bg-gray-900 rounded-lg border border-gray-800 shadow-2xl max-w-md`
-- Dropdown menus: `bg-gray-900 border border-gray-800 rounded shadow-xl py-2`
-- Menu items: `px-4 py-2 hover:bg-gray-800 text-sm cursor-pointer`
+### Modals & Overlays
+- Backdrop: `bg-black/70 backdrop-blur-md`
+- Modal: `bg-gray-900 rounded-lg border-2 border-purple-500/50 shadow-2xl shadow-purple-500/20 p-6`
+- Dropdown: `bg-gray-950 border border-purple-500/30 rounded shadow-xl shadow-purple-500/10`
+- Menu items: `px-4 py-2 hover:bg-purple-900/30 text-sm`
 
 ## Interaction Patterns
 
 **Focus States**: 
-- Cyan ring: `focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-gray-900`
-- Subtle glow on focused inputs
+- Purple ring with glow: `focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-black focus:shadow-lg focus:shadow-purple-500/30`
 
 **Hover States**:
-- Buttons/items: Lighten background slightly (`hover:bg-gray-800`)
-- Active elements: Cyan accent (`hover:text-cyan-400`)
+- Buttons: Background shift + glow intensifies
+- File items: Subtle purple tint background
+- Console entries: Slight brightness increase
+- All interactive elements: Smooth color transitions (150ms)
+
+**Active States**:
+- Purple glow for primary actions
+- Magenta glow for secondary/dangerous actions
+- Yellow glow for success/completion
 
 **Loading States**:
-- Spinner: Cyan colored, 20px, centered
-- Skeleton screens: `bg-gray-800 animate-pulse` for file tree during load
+- Spinner: Animated gradient (purple → magenta → yellow)
+- Skeleton: `bg-gray-800 animate-pulse` with purple shimmer overlay
 
 ## Animations (Minimal)
-Use Framer Motion sparingly:
-- Panel resize: Smooth spring animation on snap-to positions
-- Console expand/collapse: 200ms ease transition
-- File tree expand/collapse: 150ms ease
-- Modal enter/exit: Fade + scale (duration: 200ms)
-- NO animations on typing, code changes, or frequent interactions
+- Panel resize: Smooth 200ms ease
+- Console toggle: 200ms slide + fade
+- Glow effects: 150ms ease on hover
+- Modal enter: Fade + scale (200ms) with purple glow fade-in
+- NO animations on typing or code changes
 
 ## Accessibility
-- All interactive elements keyboard navigable
-- File tree: Arrow keys for navigation, Enter to open
-- Editor: Full keyboard shortcuts (Monaco default)
-- Console: Scrollable with keyboard
-- Theme toggle: Accessible label and state announcement
-- Minimum touch target: 40px for mobile (though desktop-focused)
+- Maintain WCAG AAA contrast ratios (neon colors against black backgrounds meet this)
+- Keyboard navigation: Tab order follows visual hierarchy
+- Screen reader labels for all icon buttons
+- Reduced motion: Disable glows and transitions when `prefers-reduced-motion`
+- Focus indicators always visible (purple rings)
 
-## Responsive Considerations
-**Desktop-First** (primary target: 1440px+):
-- Minimum width: 1024px for usable experience
-- Below 1024px: Stack panels vertically, collapse file explorer to overlay/drawer
-- Mobile: Not primary target, but ensure toolbar remains functional
+## Cyberpunk Visual Enhancements
+- **Scanlines** (optional subtle overlay): 1px horizontal lines at 5% opacity for retro-futuristic feel
+- **Glow intensity**: More pronounced on primary actions, subtle on hover states
+- **Corner accents**: Small angled cuts on modal corners (optional)
+- **Typography**: Slightly increased letter-spacing for futuristic feel (`tracking-wide` on headers)
 
-This design creates a professional, distraction-free coding environment with clear visual hierarchy and familiar IDE patterns while the cyan accents provide modern visual interest without compromising productivity.
+This design balances productivity with vibrant cyberpunk aesthetics—neon accents guide user attention while maintaining code editor efficiency and readability.

@@ -104,22 +104,35 @@ export function AgentChatPanel() {
   if (!chatOpen) return null;
 
   return (
-    <div className="fixed right-0 top-0 bottom-0 w-96 bg-background border-l border-border flex flex-col z-50">
-      {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-border">
-        <div className="flex items-center gap-2">
-          <Bot className="w-5 h-5 text-primary" />
-          <h2 className="font-semibold">Studio Agent</h2>
+    <>
+      {/* Backdrop overlay */}
+      <div 
+        className="fixed inset-0 bg-black/70 backdrop-blur-sm z-40"
+        onClick={toggleChat}
+        data-testid="backdrop-agent-chat"
+      />
+      
+      {/* Chat Panel */}
+      <div className="fixed right-0 top-0 bottom-0 w-96 bg-black border-l-2 border-purple-500/50 shadow-2xl shadow-purple-500/20 flex flex-col z-50">
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 bg-gray-900 border-b border-purple-900/30">
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <Bot className="w-5 h-5 text-purple-400" />
+              <div className="absolute inset-0 blur-md bg-purple-500/50" />
+            </div>
+            <h2 className="font-semibold text-purple-400 uppercase tracking-widest text-xs">Studio Agent</h2>
+          </div>
+          <Button 
+            size="icon" 
+            variant="ghost" 
+            onClick={toggleChat}
+            data-testid="button-close-chat"
+            className="text-purple-400 hover:text-purple-300"
+          >
+            <X className="w-4 h-4" />
+          </Button>
         </div>
-        <Button 
-          size="icon" 
-          variant="ghost" 
-          onClick={toggleChat}
-          data-testid="button-close-chat"
-        >
-          <X className="w-4 h-4" />
-        </Button>
-      </div>
 
       {/* Messages */}
       <ScrollArea className="flex-1 p-4">
@@ -221,6 +234,7 @@ export function AgentChatPanel() {
           AI will propose 3 different approaches for you to choose from
         </p>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
