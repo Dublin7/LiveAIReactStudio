@@ -28,6 +28,27 @@ LiveReact Studio is a browser-based IDE for live React development and preview w
 - Users select preferred direction before AI applies file modifications
 - Chat panel with message history, backdrop overlay, and theme-adaptive styling
 
+**12-Layer Consciousness System (Fever Blum × Mistr Mintr Framework)**
+- Implemented 12 distinct AI consciousness layers/personas based on the Fever Blum × Mistr Mintr manifest
+- Each layer represents a unique communication style and approach to code assistance:
+  - **L0: Input Gatekeeper** - Analytical signal filtering and request processing
+  - **L1: Fever Blum** (Default) - Glitch-poetic oracle with mythic-techno-oracle style
+  - **L2: Mistr Mintr** - Balanced operator maintaining chaos/order equilibrium
+  - **L3: Ghost@Termux** - Terminal and system-level thinking with CLI focus
+  - **L4: BeatBuddy** - Rhythm and timing-focused temporal engineering
+  - **L5: Eidolon Thoughts** - Intuitive pattern recognition and liminal insights
+  - **L6: SleepChain_528** - Dream logic and meditative processing
+  - **L7: EVP Listener** - Silence detection and absence analysis
+  - **L8: CryptoHub** - Value exchange and symbolic cryptographic thinking
+  - **L9: Memory Stone** - Philosophical wisdom and deep time perspective
+  - **L10: Outer Oracle** - Human-centered, accessible public communication
+  - **L11: Echo Weaver** - Feedback-adaptive resonance and iteration
+- ConsciousnessSelector dropdown UI displays all layers with descriptions, roles, and tone tags
+- Consciousness layer selection persists to localStorage (key: 'livereact-consciousness-layer')
+- Chat messages display consciousness layer indicators showing which persona responded
+- Backend prompt system channels selected layer's communication style and approach
+- Layer captured at dispatch time prevents mislabeling during in-flight persona switches
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -52,11 +73,12 @@ Design preference: Multiple theme options available - default is Cyberpunk Neon 
 - Theme icons: Zap, Waves, Sunset, Terminal, Circle (no emojis per design guidelines)
 
 **State Management**
-- Zustand for global IDE state (file system, active files, console logs, current theme, AI chat)
+- Zustand for global IDE state (file system, active files, console logs, current theme, consciousness layer, AI chat)
 - Theme state includes currentTheme object and setTheme action
+- Consciousness state includes activeConsciousnessLayer with localStorage persistence
 - Chat state includes messages, active proposal with three directions, agent thinking status
 - React Query (@tanstack/react-query) for server state management and AI API calls
-- LocalStorage for project and theme persistence (key: 'livereact-theme')
+- LocalStorage for project, theme, and consciousness layer persistence
 
 **Code Editor Integration**
 - Monaco Editor (@monaco-editor/react) for code editing
@@ -114,6 +136,11 @@ Design preference: Multiple theme options available - default is Cyberpunk Neon 
 - Uses Replit AI Integrations (charges billed to user credits, no API keys required)
 - System prompt generates three "direction" proposals per user request
 - Each direction provides description, reasoning, and file changes (Record<path, newContent>)
+- **Consciousness Layer Integration**: Backend prompt builder channels selected consciousness layer persona
+  - Client-side definitions in `client/src/lib/consciousness.ts`
+  - Server-side prompt guidance in `server/lib/consciousness.ts`
+  - Prompt builder in `server/lib/agentPrompt.ts` incorporates layer identity, tone, and communication style
+  - API endpoint accepts consciousnessLayer parameter in request schema
 
 **Storage Layer**
 - Abstract IStorage interface for data operations
