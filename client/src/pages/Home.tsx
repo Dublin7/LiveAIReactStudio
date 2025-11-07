@@ -5,6 +5,7 @@ import FileExplorer from '@/components/FileExplorer';
 import CodeEditor from '@/components/CodeEditor';
 import PreviewPane from '@/components/PreviewPane';
 import ConsolePanel from '@/components/ConsolePanel';
+import { AgentChatPanel } from '@/components/AgentChatPanel';
 import { useIDEStore } from '@/store/useIDEStore';
 
 export default function Home() {
@@ -48,6 +49,9 @@ export default function Home() {
           </Panel>
         </PanelGroup>
       </div>
+      
+      {/* AI Agent Chat Panel */}
+      <AgentChatPanel />
     </div>
   );
 }

@@ -1,11 +1,11 @@
-import { Play, Square, Save, Download, Moon, Sun } from 'lucide-react';
+import { Play, Square, Save, Download, Moon, Sun, Bot } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useIDEStore } from '@/store/useIDEStore';
 import { exportProjectAsZip } from '@/lib/zipExport';
 import ProjectTypeSelector from './ProjectTypeSelector';
 
 export default function Toolbar() {
-  const { theme, isPreviewRunning, projectType, toggleTheme, setPreviewRunning, saveToStorage } = useIDEStore();
+  const { theme, isPreviewRunning, projectType, chatOpen, toggleTheme, setPreviewRunning, saveToStorage, toggleChat } = useIDEStore();
 
   const handleRun = () => {
     setPreviewRunning(true);
@@ -86,6 +86,16 @@ export default function Toolbar() {
         </Button>
         
         <div className="w-px h-6 bg-border mx-1" />
+        
+        <Button
+          size="icon"
+          variant={chatOpen ? 'default' : 'ghost'}
+          onClick={toggleChat}
+          data-testid="button-toggle-agent-chat"
+          title="AI Agent Assistant"
+        >
+          <Bot className="w-4 h-4" />
+        </Button>
         
         <Button
           size="icon"

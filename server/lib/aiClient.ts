@@ -4,26 +4,72 @@ import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
 import { GoogleGenAI } from "@google/genai";
 
+// Lazy-loaded clients (initialized only when accessed)
+let _anthropic: Anthropic | null = null;
+let _openai: OpenAI | null = null;
+let _gemini: GoogleGenAI | null = null;
+
 // Anthropic client (Claude) - Best for coding tasks
-export const anthropic = new Anthropic({
-  apiKey: process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY,
-  baseURL: process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL,
-});
+export function getAnthropicClient(): Anthropic {
+  if (!_anthropic) {
+    const apiKey = process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY;
+    const baseURL = process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL;
+    
+    if (!apiKey || !baseURL) {
+      throw new Error('Anthropic AI integration not configured. Please set up the integration first.');
+    }
+    
+    _anthropic = new Anthropic({
+      apiKey,
+      baseURL,
+    });
+  }
+  return _anthropic;
+}
 
 // OpenAI client (GPT) - General purpose
-export const openai = new OpenAI({
-  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY
-});
+export function getOpenAIClient(): OpenAI {
+  if (!_openai) {
+    const apiKey = process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
+    const baseURL = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL;
+    
+    if (!apiKey || !baseURL) {
+      throw new Error('OpenAI AI integration not configured. Please set up the integration first.');
+    }
+    
+    _openai = new OpenAI({
+      baseURL,
+      apiKey
+    });
+  }
+  return _openai;
+}
 
 // Gemini client (Google) - Image generation and media processing
-export const gemini = new GoogleGenAI({
-  apiKey: process.env.AI_INTEGRATIONS_GEMINI_API_KEY,
-  httpOptions: {
-    apiVersion: "",
-    baseUrl: process.env.AI_INTEGRATIONS_GEMINI_BASE_URL,
-  },
-});
+export function getGeminiClient(): GoogleGenAI {
+  if (!_gemini) {
+    const apiKey = process.env.AI_INTEGRATIONS_GEMINI_API_KEY;
+    const baseURL = process.env.AI_INTEGRATIONS_GEMINI_BASE_URL;
+    
+    if (!apiKey || !baseURL) {
+      throw new Error('Gemini AI integration not configured. Please set up the integration first.');
+    }
+    
+    _gemini = new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        apiVersion: "",
+        baseUrl: baseURL,
+      },
+    });
+  }
+  return _gemini;
+}
+
+// For backwards compatibility
+export const anthropic = { get messages() { return getAnthropicClient().messages; } };
+export const openai = { get chat() { return getOpenAIClient().chat; } };
+export const gemini = { get models() { return getGeminiClient().models; } };
 
 // Default model selection
 export const DEFAULT_MODEL = {

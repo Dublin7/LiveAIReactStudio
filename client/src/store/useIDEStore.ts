@@ -28,7 +28,6 @@ export interface ChatMessage {
 }
 
 export interface DirectionProposal {
-  direction: AgentDirection;
   description: string;
   reasoning: string;
   fileChanges: Record<string, string>; // path -> new content
